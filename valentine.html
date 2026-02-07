@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>404 → Valentine</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg1: #ffdde1;
+  --bg2: #ee9ca7;
+  --card-bg: rgba(255,255,255,0.9);
+  --shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+* {
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.8s ease;
+}
+
+.screen {
+  position: absolute;
+  width: 90%;
+  max-width: 420px;
+  background: var(--card-bg);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+  transition: all 0.8s ease;
+}
+
+.screen.active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+h1 {
+  margin-top: 0;
+  font-weight: 600;
+}
+
+p {
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  color: white;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  transition: transform 0.2s ease, opacity 0.5s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#noBtn {
+  position: relative;
+}
+
+#message {
+  margin-top: 1.5rem;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+#message.show {
+  opacity: 1;
+}
+
+/* Confetti canvas */
+#confetti {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<!-- 404 Screen -->
+<div class="screen active" id="screen404">
+  <h1>404</h1>
+  <p>Oops! Page Not Found 💔</p>
+  <button id="refreshBtn">Refresh</button>
+</div>
+
+<!-- Valentine Screen -->
+<div class="screen" id="screenValentine">
+  <h1>Will you be my Valentine? <span id="emoji">💔</span></h1>
+
+  <div class="button-group" id="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+
+  <div id="message">
+    <p><strong>By clicking YES you agree to:</strong></p>
+    <p>
+      – Unlimited cuddles<br>
+      – Lifetime supply of bad puns<br>
+      – Mutual pizza stealing rights<br><br>
+      <strong>Effective immediately! 🚀</strong>
+    </p>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* Screen Transition */
+const refreshBtn = document.getElementById("refreshBtn");
+const screen404 = document.getElementById("screen404");
+const screenValentine = document.getElementById("screenValentine");
+
+refreshBtn.addEventListener("click", () => {
+  screen404.classList.remove("active");
+  setTimeout(() => {
+    screenValentine.classList.add("active");
+  }, 600);
+});
+
+/* YES Button Logic */
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const buttons = document.getElementById("buttons");
+const message = document.getElementById("message");
+
+yesBtn.addEventListener("click", () => {
+  message.classList.add("show");
+
+  setTimeout(() => {
+    buttons.classList.add("hidden");
+  }, 1000);
+
+  startConfetti(5000);
+});
+
+/* NO Button Logic */
+let noClicks = 0;
+const emoji = document.getElementById("emoji");
+
+noBtn.addEventListener("click", () => {
+  noClicks++;
+
+  const x = Math.random() * (window.innerWidth - 100);
+  const y = Math.random() * (window.innerHeight - 50);
+
+  noBtn.style.position = "fixed";
+  noBtn.style.left = `${x}px`;
+  noBtn.style.top = `${y}px`;
+
+  document.body.style.background =
+    `linear-gradient(135deg,
+      hsl(${Math.random()*360}, 80%, 85%),
+      hsl(${Math.random()*360}, 80%, 75%))`;
+
+  if (noClicks >= 2) {
+    emoji.textContent = "😭";
+  }
+});
+
+/* Confetti Effect */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+let confettiPieces = [];
+let confettiActive = false;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function startConfetti(duration) {
+  confettiActive = true;
+  confettiPieces = Array.from({ length: 200 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    r: Math.random() * 6 + 4,
+    d: Math.random() * duration,
+    color: `hsl(${Math.random()*360}, 100%, 50%)`,
+    tilt: Math.random() * 10 - 10
+  }));
+
+  const start = Date.now();
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiPieces.forEach(p => {
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      p.y += 3;
+      p.x += Math.sin(p.d);
+    });
+
+    if (Date.now() - start < duration) {
+      requestAnimationFrame(animate);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiActive = false;
+    }
+  }
+  animate();
+}
+</script>
+</body>
+</html>
